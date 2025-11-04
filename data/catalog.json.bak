@@ -1,0 +1,108 @@
+﻿{
+  "products": [
+    {
+      "id": "iphone 16 pro max 128gb",
+      "category": "Celulares",
+      "name": "Apple iPhone 14 Pro Max 128GB Network Unlocked",
+      "description": "iPhone 14 Pro Max 128GB, Grado A Factory Unlocked Negro, IMPECABLE.",
+      "price_amount": 600,
+      "currency": "USD",
+      "image": "assets/productos/iphone16promax128gb/01.jpg",
+      "images": [
+        "assets/productos/iphone16promax128gb/01.jpg",
+        "assets/productos/iphone16promax128gb/02.jpg",
+        "assets/productos/iphone16promax128gb/03.jpg",
+        "assets/productos/iphone16promax128gb/06.jpg"
+      ]
+    },
+    {
+      "id": "iphone 13 pro 128gb",
+      "category": "Celulares",
+      "name": "Apple iPhone 13 Pro 128GB Network Unlocked",
+      "description": "iPhone 13 Pro 128GB, Grado A Factory Unlocked Cyan.",
+      "price_amount": 380,
+      "currency": "USD",
+      "image": "assets/productos/iphone13pro128gbcyan/01.jpg",
+      "images": [
+        "assets/productos/iphone13pro128gbcyan/01.jpg",
+        "assets/productos/iphone13pro128gbcyan/02.jpg",
+        "assets/productos/iphone13pro128gbcyan/03.jpg",
+        "assets/productos/iphone13pro128gbcyan/04.jpg"
+      ]
+    },
+    {
+      "id": "applewatchse2",
+      "category": "Relojes",
+      "name": "Apple Watch SE (2Âª Gen, 2022) GPS 40mm Starlight",
+      "description": "Caja de aluminio Starlight, Sport Loop transpirable y ajustable. Resistente al agua, GPS, monitoreo cardÃ­aco, detecciÃ³n de caÃ­das y S8 SiP rÃ¡pido y eficiente.",
+      "price_amount": 170,
+      "currency": "USD",
+      "image": "assets/productos/applewatchse2/01.jpg",
+      "images": [
+        "assets/productos/applewatchse2/01.jpg",
+        "assets/productos/applewatchse2/02.jpg",
+        "assets/productos/applewatchse2/03.jpg"
+      ]
+    },
+    {
+      "id": "cable usb-c",
+      "category": "Accesorios",
+      "name": "Cable USB-C Trenzado PD 60W 6ft",
+      "description": "Cable USB-C de alta velocidad con carga rÃ¡pida PD 60W. Alambre trenzado de alta densidad, fuerte y flexible. Compatible con iPhone 15 y mÃ¡s.",
+      "price_amount": 12,
+      "currency": "USD",
+      "image": "assets/productos/usbcable60w/01.jpg",
+      "images": [
+        "assets/productos/usbcable60w/01.jpg",
+        "assets/productos/usbcable60w/02.jpg",
+        "assets/productos/usbcable60w/03.jpg",
+        "assets/productos/usbcable60w/04.jpg"
+      ]
+    },
+    {
+      "id": "sound bar",
+      "category": "Audio",
+      "name": "Sound bar onn Bluetooth 2.1 Channel Soundbar System with Dolby Atmos",
+      "description": "Eleva tu entretenimiento con sonido envolvente y potentes bajos. Dolby Atmos para una experiencia de cine. Bluetooth para conectar tu mÃ³vil o laptop al instante. Subwoofer inalÃ¡mbrico con bajos profundos. InstalaciÃ³n rÃ¡pida con todos los accesorios incluidos",
+      "price_amount": 100,
+      "currency": "USD",
+      "image": "assets/productos/soundbaronn/01.png",
+      "images":[
+        "assets/productos/soundbaronn/01.png",
+        "assets/productos/soundbaronn/02.png",
+        "assets/productos/soundbaronn/03.png",
+        "assets/productos/soundbaronn/04.png"
+      ]
+    },
+    {
+      "id": "Power bank",
+      "category": "Accesorios",
+      "name": "Power Bank JUOVI 20000mAh 45W PD",
+      "description": "BaterÃ­a externa portÃ¡til de 20000mAh con carga rÃ¡pida PD 45W. Hasta 4 dispositivos a la vez (2Ã— USB-A, 2Ã— USB-C). Pantalla digital LED, recarga rÃ¡pida en 2 horas, compatible con iPhone, Samsung, iPad y laptops USB-C.",
+      "price_amount": 51.99,
+      "currency": "USD",
+      "image": "assets/productos/juovi/01.jpg",
+      "images": [
+        "assets/productos/juovi/01.jpg",
+        "assets/productos/juovi/02.jpg",
+        "assets/productos/juovi/03.jpg",
+        "assets/productos/juovi/04.jpg"
+      ]
+    },
+    {
+      "id": "FineWoven Case para iPhone 15 Pro (MagSafe)",
+      "category": "Accesorios",
+      "name": "FineWoven Case para iPhone 15 Pro (MagSafe)",
+      "description": "Funda Apple FineWoven Case para iPhone 15 Pro con MagSafe. Protege tu iPhone con estilo y calidad premium. Material elegante y resistente Compatible con MagSafe DiseÃ±o oficial de Apple Ajuste perfecto.",
+      "price_amount": 17,
+      "currency": "USD",
+      "image": "assets/productos/caseiphone15/01.jpg",
+      "images": [
+        "assets/productos/caseiphone15/01.jpg",
+        "assets/productos/caseiphone15/02.jpg",
+        "assets/productos/caseiphone15/03.jpg"
+      ]
+    }
+  ]
+}
+

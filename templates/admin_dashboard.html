@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel Administrativo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0b0b0c; color:#eaf2ff; margin:0; }
+    a { color:#9fd3ff; }
+    h2, h3 { margin:0; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; border-bottom:1px solid #1f2a33; }
+    button { cursor:pointer; }
+    .wrapper { max-width:1200px; margin:32px auto; padding:16px; }
+    .card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
+    .card { background:#101417; border:1px solid #1f2a33; border-radius:12px; padding:16px; }
+    .card-title { font-size:0.9rem; color:#9cb3cc; }
+    .card-value { font-size:1.6rem; font-weight:700; margin-top:6px; }
+    .card-sub { margin-top:6px; color:#6f7d91; font-size:0.85rem; }
+    .section { margin-bottom:32px; }
+    .panel { background:#101417; border:1px solid #1f2a33; border-radius:12px; overflow:auto; }
+    .filters { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px; }
+    .filters label { display:flex; flex-direction:column; font-size:0.9rem; color:#b9c6d6; }
+    .filters input, .filters select { background:#101417; border:1px solid #1f2a33; border-radius:10px; color:#fff; padding:6px 10px; }
+    .filters button { background:#1d2a36; border:1px solid #2c3c4d; border-radius:10px; color:#fff; padding:8px 14px; }
+    .filters button.secondary { background:#252525; border:1px solid #353535; }
+    .pagination { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:0.9rem; color:#9cb3cc; }
+    .pagination-controls { display:flex; align-items:center; gap:8px; }
+    .pagination button { background:#1d2a36; border:1px solid #2c3c4d; border-radius:10px; color:#fff; padding:6px 12px; }
+    .pagination button[disabled] { opacity:0.5; cursor:default; }
+    .main-grid { display:grid; gap:24px; grid-template-columns:1fr; }
+    .panel-scroll { overflow:visible; }
+    .side-section { position:relative; }
+    .actions-cell { display:flex; gap:6px; flex-wrap:wrap; }
+    .actions-cell input { flex:1 1 160px; background:#101417; border:1px solid #1f2a33; border-radius:8px; color:#fff; padding:6px 8px; }
+    .actions-cell button { background:#1d2a36; border:1px solid #2c3c4d; border-radius:8px; color:#fff; padding:6px 10px; }
+    .inv-btn { margin-right:6px; border-radius:8px; padding:6px 10px; }
+    .inv-btn.dec { background:#3a1a1a; border:1px solid #5a2a2a; color:#ffbdbd; }
+    .inv-btn.inc { background:#1d2a36; border:1px solid #2c3c4d; color:#9fd3ff; }
+    .inv-btn.set { background:#252525; border:1px solid #353535; color:#fff; }
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); align-items:start; }
+      .main-grid .section { margin-bottom:0; }
+      .panel-scroll { max-height:70vh; overflow:auto; }
+      .side-section { position:sticky; top:32px; }
+    }
+
+    @media (max-width: 720px) {
+      .filters { flex-direction:column; align-items:stretch; }
+      .actions-cell { flex-direction:column; align-items:stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h2 style="margin-bottom:16px">Panel administrativo</h2>
+    <div id="summary" class="card-grid"></div>
+
+    <div class="main-grid">
+      <section class="section primary-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3>Transferencias recientes</h3>
+        </div>
+        <div class="filters">
+          <label>Estado
+            <select id="statusFilter">
+              <option value="">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="review">En revision</option>
+              <option value="approved">Aprobados</option>
+              <option value="rejected">Rechazados</option>
+              <option value="completed">Completados</option>
+            </select>
+          </label>
+          <label>Desde
+            <input type="date" id="fromDate" />
+          </label>
+          <label>Hasta
+            <input type="date" id="toDate" />
+          </label>
+          <button type="button" id="applyFilters">Aplicar filtros</button>
+          <button type="button" id="exportCsv" class="secondary">Descargar CSV</button>
+        </div>
+        <div class="panel panel-scroll">
+          <table>
+            <thead style="background:#0f1419">
+              <tr>
+                <th style="padding:10px;">Orden</th>
+                <th style="padding:10px;">Estado</th>
+                <th style="padding:10px;">Monto</th>
+                <th style="padding:10px;">Fecha</th>
+                <th style="padding:10px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="transferBody">
+              <tr><td colspan="5" style="padding:12px;color:#bdbdbd">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="transferPagination" class="pagination"></div>
+      </section>
+
+      <section class="section side-section">
+        <h3>Inventario</h3>
+        <div class="panel">
+          <table>
+            <thead style="background:#0f1419">
+              <tr>
+                <th style="padding:10px;">Producto</th>
+                <th style="padding:10px;">Stock</th>
+                <th style="padding:10px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <tr><td colspan="3" style="padding:12px;color:#bdbdbd">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_TOKEN = {{ token|tojson }};
+    const token = ADMIN_TOKEN || '';
+    const headers = token ? {'X-Admin-Token': token} : {};
+    const statusFilter = document.getElementById('statusFilter');
+    const fromInput = document.getElementById('fromDate');
+    const toInput = document.getElementById('toDate');
+    const transferBody = document.getElementById('transferBody');
+    const inventoryBody = document.getElementById('inventoryBody');
+    const transferPagination = document.getElementById('transferPagination');
+    const TRANSFERS_PER_PAGE = 12;
+    let transferItems = [];
+    let currentTransferPage = 1;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[s] || s));
+    }
+
+    async function fetchJSON(url, opts = {}) {
+      const options = Object.assign({}, opts);
+      options.headers = Object.assign({}, headers, options.headers || {});
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      if (response.status === 204) return {};
+      return await response.json();
+    }
+
+    function buildTransferParams(includeLimit = true) {
+      const params = new URLSearchParams();
+      params.set('source', 'transfer');
+      if (includeLimit) params.set('limit', '50');
+      const status = statusFilter.value.trim();
+      if (status) params.set('status', status);
+      const fromVal = fromInput.value;
+      if (fromVal) params.set('from', fromVal);
+      const toVal = toInput.value;
+      if (toVal) params.set('to', toVal);
+      return params;
+    }
+
+    async function loadSummary() {
+      try {
+        const params = new URLSearchParams();
+        if (fromInput.value) params.set('from', fromInput.value);
+        if (toInput.value) params.set('to', toInput.value);
+        const url = '/api/admin/dashboard/summary' + (params.toString() ? `?${params}` : '');
+        const data = await fetchJSON(url);
+        renderSummary(data);
+      } catch (err) {
+        document.getElementById('summary').innerHTML = `<div class="card" style='background:#17171d;border-color:#2a3340;color:#ff7777;'>Error: ${escapeHtml(err.message || err)}</div>`;
+      }
+    }
+
+    function renderSummary(data) {
+      const wrap = document.getElementById('summary');
+      const pieces = [];
+      const transfer = data.transfer || {};
+      const totals = data.totals || {};
+      const pending = transfer.pending || {};
+      const review = transfer.review || {};
+      const approved = transfer.approved || {};
+      pieces.push(renderCard('Transferencias pendientes', pending.count || 0, pending.amount != null ? `USD ${Number(pending.amount).toFixed(2)}` : ''));
+      pieces.push(renderCard('En revision', review.count || 0, review.amount != null ? `USD ${Number(review.amount).toFixed(2)}` : ''));
+      pieces.push(renderCard('Transferencias aprobadas', approved.count || 0, approved.amount != null ? `USD ${Number(approved.amount).toFixed(2)}` : ''));
+      pieces.push(renderCard('Ordenes ultimos 30 dias', totals.orders_30d || 0, totals.amount_30d != null ? `USD ${Number(totals.amount_30d).toFixed(2)}` : ''));
+      const low = (data.low_inventory || []).slice(0, 4).map(item => `${escapeHtml(item.name || '')} (${escapeHtml(item.id || '')}) - ${item.stock}`).join('<br>');
+      pieces.push(`<div class="card" style='background:#241b0f;border-color:#4d3f1a;'>
+        <div class="card-title" style='color:#ffd78a;'>Inventario bajo</div>
+        <div class="card-sub" style='color:#ffecc2;'>${low || 'Sin alertas'}</div>
+      </div>`);
+      wrap.innerHTML = pieces.join('');
+    }
+
+    function renderCard(title, value, subtitle) {
+      return `<div class="card">
+        <div class="card-title">${escapeHtml(title)}</div>
+        <div class="card-value">${escapeHtml(String(value))}</div>
+        ${subtitle ? `<div class="card-sub">${escapeHtml(subtitle)}</div>` : ''}
+      </div>`;
+    }
+
+    async function loadTransfers() {
+      const params = buildTransferParams(true);
+      try {
+        const prevPage = currentTransferPage;
+        const data = await fetchJSON('/api/admin/orders?' + params.toString());
+        renderTransfers(data.orders || [], prevPage);
+      } catch (err) {
+        transferBody.innerHTML = `<tr><td colspan='5' style='padding:12px;color:#ff7777;'>Error: ${escapeHtml(err.message || err)}</td></tr>`;
+      }
+    }
+
+    function renderTransfers(items, desiredPage = 1) {
+      transferItems = items;
+      renderTransferPage(desiredPage);
+    }
+
+    function renderTransferPage(page) {
+      const total = transferItems.length;
+      if (!total) {
+        currentTransferPage = 1;
+        renderTransferRows([]);
+        renderTransferPagination(0, 1, 0, 0);
+        return;
+      }
+      const pageCount = Math.max(1, Math.ceil(total / TRANSFERS_PER_PAGE));
+      currentTransferPage = Math.min(Math.max(page, 1), pageCount);
+      const startIndex = (currentTransferPage - 1) * TRANSFERS_PER_PAGE;
+      const visible = transferItems.slice(startIndex, startIndex + TRANSFERS_PER_PAGE);
+      renderTransferRows(visible);
+      renderTransferPagination(total, pageCount, startIndex, visible.length);
+    }
+
+    function renderTransferRows(items) {
+      if (!items.length) {
+        transferBody.innerHTML = "<tr><td colspan='5' style='padding:12px;color:#bdbdbd'>Sin transferencias recientes</td></tr>";
+        return;
+      }
+      transferBody.innerHTML = items.map(item => {
+        const oid = escapeHtml(item.gateway_order_id || '');
+        const amount = item.amount != null ? `USD ${Number(item.amount).toFixed(2)}` : '';
+        const created = escapeHtml(item.created_at || '');
+        const statuses = ['pending','review','approved','rejected','completed'];
+        const options = statuses.map(s => `<option value='${s}' ${s === item.status ? 'selected' : ''}>${s}</option>`).join('');
+        const linkToken = token ? `?token=${encodeURIComponent(token)}` : '';
+        return `<tr>
+          <td style='padding:10px;'><a href='/admin/orders/${oid}${linkToken}'>${oid}</a></td>
+          <td style='padding:10px;'><select data-oid='${oid}' class='statusSel' style='background:#101417;border:1px solid #1f2a33;border-radius:8px;color:#fff;padding:6px 8px;'>${options}</select></td>
+          <td style='padding:10px;'>${escapeHtml(amount)}</td>
+          <td style='padding:10px;'>${created}</td>
+          <td style='padding:10px;'>
+            <div class='actions-cell'>
+              <input data-oid='${oid}' class='noteInput' placeholder='Nota opcional'>
+              <button data-oid='${oid}' class='applyBtn'>Guardar</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+      transferBody.querySelectorAll('.applyBtn').forEach(btn => {
+        btn.addEventListener('click', async (ev) => {
+          const oid = ev.currentTarget.getAttribute('data-oid');
+          const statusSel = transferBody.querySelector(`select[data-oid="${oid}"]`);
+          const noteInput = transferBody.querySelector(`input[data-oid="${oid}"]`);
+          const payload = { status: statusSel.value, note: noteInput.value.trim() };
+          try {
+            await fetchJSON(`/api/admin/orders/${encodeURIComponent(oid)}/status`, {
+              method: 'POST',
+              headers: Object.assign({'Content-Type': 'application/json'}, headers),
+              body: JSON.stringify(payload)
+            });
+            noteInput.value = '';
+            loadSummary();
+            loadTransfers();
+          } catch (err) {
+            alert('No se pudo actualizar: ' + (err.message || err));
+          }
+        });
+      });
+    }
+
+    function renderTransferPagination(total, pageCount, startIndex, visibleLength) {
+      if (!transferPagination) return;
+      if (!total) {
+        transferPagination.innerHTML = '';
+        return;
+      }
+      const start = startIndex + 1;
+      const end = startIndex + visibleLength;
+      let html = `<div class="pagination-info">Mostrando ${start}-${end} de ${total}</div>`;
+      if (pageCount > 1) {
+        html += `<div class="pagination-controls">
+          <button type="button" data-action="prev" ${currentTransferPage === 1 ? 'disabled' : ''}>Anterior</button>
+          <span class="pagination-page">Pagina ${currentTransferPage} de ${pageCount}</span>
+          <button type="button" data-action="next" ${currentTransferPage === pageCount ? 'disabled' : ''}>Siguiente</button>
+        </div>`;
+      }
+      transferPagination.innerHTML = html;
+      if (pageCount > 1) {
+        const prevBtn = transferPagination.querySelector('button[data-action="prev"]');
+        const nextBtn = transferPagination.querySelector('button[data-action="next"]');
+        if (prevBtn) prevBtn.addEventListener('click', () => renderTransferPage(currentTransferPage - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => renderTransferPage(currentTransferPage + 1));
+      }
+    }
+
+    async function loadInventory() {
+      try {
+        const data = await fetchJSON('/api/inventory');
+        renderInventory(data.inventory || {});
+      } catch (err) {
+        inventoryBody.innerHTML = `<tr><td colspan='3' style='padding:12px;color:#ff7777;'>Error: ${escapeHtml(err.message || err)}</td></tr>`;
+      }
+    }
+
+    function renderInventory(inv) {
+      const entries = Object.entries(inv).sort((a, b) => a[0].localeCompare(b[0]));
+      if (!entries.length) {
+        inventoryBody.innerHTML = "<tr><td colspan='3' style='padding:12px;color:#bdbdbd'>Sin registros de inventario</td></tr>";
+        return;
+      }
+      const catalog = window.__catalogIndex || {};
+      inventoryBody.innerHTML = entries.map(([pid, stock]) => {
+        const info = catalog[pid] || {};
+        return `<tr>
+          <td style='padding:10px;'>${escapeHtml(info.name || pid)}</td>
+          <td style='padding:10px;'>${stock}</td>
+          <td style='padding:10px;'>
+            <button data-pid='${pid}' data-delta='-1' class='inv-btn dec'>-1</button>
+            <button data-pid='${pid}' data-delta='1' class='inv-btn inc'>+1</button>
+            <button data-pid='${pid}' class='inv-btn set'>Fijar</button>
+          </td>
+        </tr>`;
+      }).join('');
+      inventoryBody.querySelectorAll('.inv-btn.dec, .inv-btn.inc').forEach(btn => {
+        btn.addEventListener('click', ev => adjustInventory(ev.currentTarget.getAttribute('data-pid'), Number(ev.currentTarget.getAttribute('data-delta'))));
+      });
+      inventoryBody.querySelectorAll('.inv-btn.set').forEach(btn => {
+        btn.addEventListener('click', ev => setInventory(ev.currentTarget.getAttribute('data-pid')));
+      });
+    }
+
+    async function adjustInventory(pid, delta) {
+      if (!pid) return;
+      try {
+        await fetchJSON('/api/inventory/add', {
+          method: 'POST',
+          headers: Object.assign({'Content-Type': 'application/json'}, headers),
+          body: JSON.stringify({ id: pid, delta })
+        });
+        loadInventory();
+      } catch (err) {
+        alert('No se pudo ajustar inventario: ' + (err.message || err));
+      }
+    }
+
+    async function setInventory(pid) {
+      const value = prompt('Nuevo stock para ' + pid);
+      if (value === null) return;
+      const stock = parseInt(value, 10);
+      if (Number.isNaN(stock)) {
+        alert('Valor invalido');
+        return;
+      }
+      try {
+        await fetchJSON('/api/inventory/set', {
+          method: 'POST',
+          headers: Object.assign({'Content-Type': 'application/json'}, headers),
+          body: JSON.stringify({ id: pid, stock })
+        });
+        loadInventory();
+      } catch (err) {
+        alert('No se pudo fijar inventario: ' + (err.message || err));
+      }
+    }
+
+    document.getElementById('applyFilters').addEventListener('click', () => {
+      loadTransfers();
+      loadSummary();
+    });
+    document.getElementById('exportCsv').addEventListener('click', () => {
+      const params = buildTransferParams(false);
+      if (token) params.set('token', token);
+      const url = '/api/admin/orders/export' + (params.toString() ? `?${params.toString()}` : '');
+      window.open(url, '_blank');
+    });
+    statusFilter.addEventListener('change', () => {
+      loadTransfers();
+      loadSummary();
+    });
+
+    fetchJSON('/api/catalog?limit=0').then(data => {
+      const idx = {};
+      (data.products || []).forEach(p => { idx[p.id] = p; });
+      window.__catalogIndex = idx;
+      loadInventory();
+    }).catch(() => loadInventory());
+
+    loadSummary();
+    loadTransfers();
+  </script>
+</body>
+</html>

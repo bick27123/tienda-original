@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orden {{ order.gateway_order_id }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0b0b0c; color:#eaf2ff; margin:0; }
+    a { color:#9fd3ff; }
+    h2, h3 { margin:0 0 12px 0; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:8px 10px; text-align:left; border-bottom:1px solid #1f2a33; }
+    th { background:#0f1419; font-weight:600; }
+    .wrapper { max-width:1100px; margin:32px auto; padding:16px; }
+    .panel { background:#101417; border:1px solid #1f2a33; border-radius:12px; overflow:auto; margin-bottom:20px; }
+    .panel table { min-width:100%; }
+    .section { margin-bottom:24px; }
+    .empty { padding:12px; color:#bdbdbd; }
+    textarea { width:100%; height:360px; background:#101417; border:1px solid #1f2a33; border-radius:12px; padding:12px; color:#eaf2ff; }
+    img.proof { margin-top:12px; max-width:100%; border-radius:12px; border:1px solid #1f2a33; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h2>Orden {{ order.gateway_order_id }}</h2>
+    {% if whatsapp_link %}
+    <p><a href="{{ whatsapp_link }}" target="_blank">Contactar por WhatsApp</a></p>
+    {% endif %}
+    <p><strong>Estado:</strong> {{ order.status }} | <strong>Monto:</strong> {{ order.currency }} {{ order.amount }} | <strong>Fecha:</strong> {{ order.created_at }}{% if order.last_status_change %} | <strong>Actualizado:</strong> {{ order.last_status_change }}{% endif %}</p>
+
+    <div class="section">
+      <h3>Contacto enviado</h3>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Nombre</th>
+              <th>Telefono</th>
+              <th>Direccion</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if contacts %}
+              {% for item in contacts %}
+              <tr>
+                <td>{{ item.created_at }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.phone }}</td>
+                <td>{{ item.address }}</td>
+                <td>{{ item.note }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5" class="empty">Sin datos aun</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Notas internas</h3>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Admin</th>
+              <th>Estado</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if notes %}
+              {% for item in notes %}
+              <tr>
+                <td>{{ item.created_at }}</td>
+                <td>{{ item.admin }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.note }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="4" class="empty">Sin notas registradas</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if proof_url %}
+    <div class="section">
+      <h3>Comprobante</h3>
+      <div class="panel" style="padding:12px;">
+        <p><a href="{{ proof_url }}" target="_blank">Abrir comprobante en nueva ventana</a></p>
+        <img class="proof" src="{{ proof_url }}" alt="Comprobante" />
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="section">
+      <h3>Datos guardados</h3>
+      <textarea readonly>{{ pretty_payload }}</textarea>
+    </div>
+
+    <p><a href="{{ back_link }}">Volver a pedidos</a></p>
+  </div>
+</body>
+</html>
